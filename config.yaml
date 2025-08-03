@@ -1,0 +1,103 @@
+# ========================================
+# Bayesian Network Configuration
+# CYSE 630 Midterm Project - Dynamic BN Model Selection
+# ========================================
+
+# ----------------------------------------
+# BASIC PROBABILITY PARAMETERS
+# ----------------------------------------
+
+# Default prior for all nodes (used as fallback)
+# Format: [P(False), P(True)] - represents baseline probability without evidence
+# Higher False probability = more conservative (attacks less likely by default)
+default_prior: [0.85, 0.15]
+
+# Legacy probability parameters (used as defaults for model-specific parameters)
+# These represent general attack success rates in cybersecurity scenarios
+influence_true_prob: 0.85    # High success rate when prerequisites are met
+influence_false_prob: 0.05   # Low spontaneous attack success rate
+
+# ----------------------------------------
+# DYNAMIC MODEL SELECTION SETTINGS
+# ----------------------------------------
+
+# Enable automatic BN model selection based on node characteristics
+# When true: Uses professor-defined rules to select optimal model per node
+# When false: Uses fallback_model for all nodes
+dynamic_model_selection: true
+
+# Fallback model when dynamic selection is disabled
+# Options: noisy_or, naive_bayes, noisy_max, noisy_adder
+fallback_model: noisy_or
+
+# ----------------------------------------
+# MODEL-SPECIFIC PROBABILITY PARAMETERS
+# ----------------------------------------
+# Each BN model has distinct probability characteristics to create
+# realistic and differentiated behavior in attack flow representation
+
+# Naive Bayes: Direct cause-effect relationships
+naive_bayes_true_prob: 0.80   # Moderate confidence in direct relationships
+naive_bayes_false_prob: 0.10  # Some chance of spontaneous occurrence
+
+# Noisy-OR: Independent triggering (any parent can cause effect)
+noisy_or_true_prob: 0.85      # High confidence - any trigger usually works
+noisy_or_false_prob: 0.05     # Very low spontaneous rate
+
+# Noisy-MAX: Progressive multi-state impact
+noisy_max_states: ["None", "Low", "Medium", "High"]
+noisy_max_true_prob: 0.75     # Moderate - progressive effects vary
+noisy_max_false_prob: 0.08    # Low baseline
+
+# Noisy-Adder: Cumulative effects (parents add up)
+noisy_adder_weights: 1.0
+noisy_adder_true_prob: 0.70    # Lower individual impact, relies on accumulation
+noisy_adder_false_prob: 0.03   # Very low without any parents
+
+# ----------------------------------------
+# FUZZY BAYESIAN NETWORK PARAMETERS (Final Exam)
+# ----------------------------------------
+
+# Fuzzy Logic Configuration
+fuzzy_logic:
+  # Default fuzzy variable universe range
+  universe_range: [0.0, 1.0]
+  
+  # Linguistic terms and their fuzzy set parameters
+  linguistic_terms:
+    low:
+      center: 0.2
+      width: 0.3
+      membership_type: "triangular"
+      synonyms: ["rare", "unlikely"]
+    
+    medium:
+      center: 0.5
+      width: 0.3
+      membership_type: "triangular"
+      synonyms: ["moderate", "possible"]
+    
+    high:
+      center: 0.8
+      width: 0.3
+      membership_type: "triangular"
+      synonyms: ["likely", "severe"]
+  
+  # Defuzzification method: "centroid" or "maximum"
+  defuzzification_method: "centroid"
+  
+  # Crisp evidence threshold for BN integration
+  crisp_threshold: 0.5
+  
+  # ANFIS-style adaptive learning parameters
+  adaptive_learning:
+    enabled: true
+    learning_rate: 0.1
+    max_weight_change: 0.2
+
+# Fuzzy variable mappings for different node types
+fuzzy_variable_mappings:
+  confidence: ["confidence", "certain", "trust"]
+  severity: ["severity", "impact", "damage", "critical"]
+  likelihood: ["likelihood", "probable", "chance", "frequency"]
+  risk: ["risk", "threat", "danger"]  # Default mapping

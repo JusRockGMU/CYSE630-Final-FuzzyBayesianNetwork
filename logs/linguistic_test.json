@@ -1,0 +1,16 @@
+{
+  "bn_results": {},
+  "crisp_evidence": {
+    "T1059.001": 0.8,
+    "malwareDetection": 0.8,
+    "processDelay": 0.5
+  },
+  "fuzzy_interpretation": {},
+  "linguistic_input": {
+    "T1059.001": "high",
+    "malwareDetection": "likely",
+    "processDelay": "moderate"
+  },
+  "linguistic_summary": {},
+  "status": "success"
+}

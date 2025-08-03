@@ -1,0 +1,88 @@
+Goal
+This mid-term examination aims to evaluate your ability to design, implement, and demonstrate a cyber situational awareness system that collects and visualizes APT-related attack evidence using a SIEM dashboard, while employing Bayesian Networks derived from MITRE ATT&CK-based Attack Flows in STIX format.
+You will transform threat intelligence into probabilistic inference, simulate evidence ingestion, and expose this reasoning through a real-time monitoring interface.
+An idea of pipeline is presented in the next Figure.
+
+
+Directions
+You must complete the following steps and submit the files as defined in the submission section.
+Step 1: Attack Flow to Bayesian Network (BN) Conversion
+Write a Python script that parses a STIX-formatted attack flow and converts it into a Bayesian Network. The BN must reflect MITRE ATT&CK techniques (TTPs) as nodes and correctly encode dependencies using models such as: Naive Bayes, Noisy-OR, etc.
+Consider node properties such as tactic, technique ID, and relationship type.
+
+Step 2: Build the Inference Webservice
+Use the provided bn-ws.py skeleton to build a Flask-based webservice.
+Install required packages via pip: pip install flask prometheus_client pysmile
+Implement the following API endpoints:
+	•	POST /evidence – Accepts a list of observed techniques as JSON and updates the BN accordingly.
+	•	GET /nodes – Returns a list of all TTPs in the network with their current belief values.
+
+Step 3: Prometheus Integration
+Install and configure Prometheus.
+Use the provided prometheus.yml configuration file.
+Run Prometheus: ./prometheus --config.file=prometheus.yml
+
+Step 4: Grafana Dashboard
+Set up Grafana and configure Prometheus as a data source.
+For each TTP in the attack flow:
+	•	Add a panel to a new dashboard.
+	•	Use metric naming like: bn_T1059_001 (i.e., dot replaced by underscore).
+	•	Title the panel as: T1059.001: PowerShell
+Observe real-time inference changes based on evidence injected into the BN.
+
+Step 5: Simulate Evidence Submission
+Use the following curl command to test the API:
+curl -X POST http://localhost:8000/evidence \      -H "Content-Type: application/json" \      -d '{"evidence": ["T1059.001", "T1105"]}'
+Evaluate how the BN belief states update and how these updates are reflected in Grafana.
+
+Submission
+In canvas: you must send the URL of the repository.
+In GitHub: You must create a public repository in GitHub with an opensource license and post these files:
+	•	Python scripts (BN generator, webservice)
+	•	Prometheus and Grafana configuration files
+	•	Include a HOWTO file, with examples (step-by-step) with execution instructions (Screenshots of the Grafana dashboard showing real-time updates)
+	•	Include a README.md with setup
+	•	Include an opensource license
+
+Rubric
+For GRAD students
+Criteria
+Points
+BN generation from STIX and ATT&CK
+30
+Webservice functionality
+10
+Prometheus configuration
+10
+Grafana dashboard setup
+10
+Evidence ingestion and dynamic update
+10
+Richness of Attack Flow Representation in BN
+30
+Bonus features
++10*
+ 
+For Undergraduate Students
+Criteria
+Points
+BN generation from STIX and ATT&CK
+30
+Webservice functionality
+20
+Evidence ingestion and dynamic update
+20
+Richness of Attack Flow Representation in BN
+30
+Bonus features
++10**
+ 
+* The bonus features for grad students are:
+	•	Add tactic-level grouping in the Grafana dashboard.
+	•	Implement a GET /inference endpoint that logs the inference state over time.
+** The bonus features for undergraduate students are:
+	•	Prometheus configuration
+	•	Grafana dashboard setup
+Observation: The bonus will be applied in one of the assignments. If the student already have 100 points in the assignments, this extra points will be transfer for one of the quizzes.
+
+
