@@ -30,7 +30,7 @@ This project implements a comprehensive **Fuzzy Bayesian Network (FBN)** system 
 - **Real-time Monitoring**: Live fuzzy membership visualization
 - **Comprehensive Coverage**: 39 APT attack flows supported
 
-## 🧠 Fuzzy Bayesian Network Architecture
+## Fuzzy Bayesian Network Architecture
 
 ### **Fuzzy Logic Foundation**
 
@@ -89,10 +89,7 @@ Get the full Fuzzy Bayesian Network system running in under 2 minutes:
 
 ### **Prerequisites**
 
-1. **Python Environment**: Activate the conda environment with pysmile:
-   ```bash
-   conda activate midterm_env
-   ```
+1. **Python Environment**: Ensure you have a Python environment with the required dependencies installed, including pysmile.
 
 2. **System Dependencies**:
    ```bash
@@ -122,7 +119,7 @@ This single command:
 - Starts Grafana (port 3000)
 - Creates fuzzy dashboards with mission-level risk assessment
 
-### **🧪 ANFIS Learning Demonstration**
+### **ANFIS Learning Demonstration**
 
 Demonstrate adaptive fuzzy learning capabilities:
 
@@ -282,7 +279,7 @@ make all-dashboards
 - **0.3 - 0.6**: **MEDIUM** - Elevated threat, enhanced procedures
 - **0.6 - 1.0**: **HIGH** - Critical threat, immediate response required
 
-## 🧪 ANFIS Adaptive Learning Demonstration
+## ANFIS Adaptive Learning Demonstration
 
 ### **Learning Progression Results**
 
@@ -337,7 +334,7 @@ make restart
 make reset
 ```
 
-## 📋 Evidence Node Naming
+## Evidence Node Naming
 
 Evidence nodes in the Fuzzy Bayesian Networks follow MITRE ATT&CK technique naming:
 
@@ -373,7 +370,7 @@ Spearphishing_Attachment_attack_action_8196f7e1
 4. **Metrics Export** → Prometheus time-series storage
 5. **Dashboard Visualization** → Real-time Grafana displays
 
-## 📚 Final Exam Deliverables
+## Final Exam Deliverables
 
 **Fuzzy Bayesian Network Implementation**
 **ANFIS Adaptive Learning Demonstration**
@@ -636,7 +633,7 @@ make clean
 make clean-full
 ```
 
-## 🧪 Evidence Testing Example
+## Evidence Testing Example
 
 ### CobaltKittyCampaign Test Case
 
@@ -747,8 +744,7 @@ tail -f logs/grafana.log
 
 #### **Python Environment Issues**
 ```bash
-# Confirm correct environment and pysmile
-conda activate midterm_env
+# Confirm pysmile is available
 python -c "import pysmile; print('[SUCCESS] pysmile working')"
 ```
 
