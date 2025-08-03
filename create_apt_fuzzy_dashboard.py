@@ -691,17 +691,17 @@ if __name__ == "__main__":
                     dashboard_uid = dashboard_json['dashboard']['uid']
                     dashboard_url = f"{GRAFANA_URL}/d/{dashboard_uid}"
                     successful_dashboards.append((apt_name, dashboard_url))
-                    print(f"   ✓ {apt_name} dashboard created successfully")
+                    print(f"   [SUCCESS] {apt_name} dashboard created successfully")
                 else:
                     failed_dashboards.append(apt_name)
-                    print(f"   ✗ {apt_name} dashboard upload failed")
+                    print(f"   [ERROR] {apt_name} dashboard upload failed")
             else:
                 failed_dashboards.append(apt_name)
-                print(f"   ✗ {apt_name} dashboard creation failed")
+                print(f"   [ERROR] {apt_name} dashboard creation failed")
                 
         except Exception as e:
             failed_dashboards.append(apt_name)
-            print(f"   ✗ {apt_name} dashboard failed: {e}")
+            print(f"   [ERROR] {apt_name} dashboard failed: {e}")
     
     # Also create the combined dashboard for overview
     print(f"\nCreating combined overview dashboard...")
@@ -717,16 +717,16 @@ if __name__ == "__main__":
         combined_success = upload_dashboard_to_grafana(combined_dashboard_json)
         
         if combined_success:
-            print("   ✓ Combined overview dashboard created successfully")
+            print("   [SUCCESS] Combined overview dashboard created successfully")
         else:
-            print("   ✗ Combined overview dashboard upload failed")
+            print("   [ERROR] Combined overview dashboard upload failed")
     
     # Summary
     print("\n" + "=" * 60)
     print("DASHBOARD CREATION SUMMARY")
     print("=" * 60)
-    print(f"✓ Successfully created: {len(successful_dashboards)} individual dashboards")
-    print(f"✗ Failed to create: {len(failed_dashboards)} dashboards")
+    print(f"[SUCCESS] Successfully created: {len(successful_dashboards)} individual dashboards")
+    print(f"[ERROR] Failed to create: {len(failed_dashboards)} dashboards")
     
     if successful_dashboards:
         print("\nSuccessful Individual APT Dashboards:")

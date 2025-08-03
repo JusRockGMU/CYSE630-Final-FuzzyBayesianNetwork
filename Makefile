@@ -25,20 +25,20 @@ check-python:
 	@echo "[INFO] Checking Python environment..."
 	@$(PYTHON) -c "import pysmile" 2>/dev/null || \
 		(echo "[ERROR] pysmile not found. Please activate midterm_env."; exit 1)
-	@echo "[✓] Python environment ready"
+	@echo "[SUCCESS] Python environment ready"
 
 # Download APT data files
 get: check-python
 	@echo "[INFO] Downloading APT JSON files..."
 	@$(PYTHON) get_APTs.py > $(LOG_DIR)/get_APTs.log 2>&1 && \
-		echo "[✓] APT data downloaded" || \
+		echo "[SUCCESS] APT data downloaded" || \
 		(echo "[ERROR] Failed to download APT data"; exit 1)
 
 # Generate Bayesian Network files
 generate: check-python
 	@echo "[INFO] Generating Bayesian Networks..."
 	@$(PYTHON) generate_bn.py > $(LOG_DIR)/generate_bn.log 2>&1 && \
-		echo "[✓] Bayesian Networks generated" || \
+		echo "[SUCCESS] Bayesian Networks generated" || \
 		(echo "[ERROR] BN generation failed"; exit 1)
 
 # Start all services
@@ -53,7 +53,7 @@ start-services: check-python get generate
 	@echo "[INFO] Starting Grafana..."
 	@brew services start grafana > $(LOG_DIR)/grafana.log 2>&1
 	@sleep 5
-	@echo "[✓] All services started successfully"
+	@echo "[SUCCESS] All services started successfully"
 	@echo "[INFO] Access points:"
 	@echo "  • Flask API: http://localhost:8000"
 	@echo "  • Prometheus: http://localhost:9090"
@@ -65,7 +65,7 @@ stop-services:
 	@pkill -f "python.*bn_ws.py" || true
 	@pkill -f "prometheus" || true
 	@brew services stop grafana || true
-	@echo "[✓] All services stopped"
+	@echo "[SUCCESS] All services stopped"
 
 # ========================================
 # DASHBOARD GENERATION
@@ -76,17 +76,17 @@ dashboards: check-python
 	@echo "[INFO] Generating Grafana dashboards..."
 	@echo "[INFO] Creating standard dashboards..."
 	@$(PYTHON) generate_grafana_dashboard.py > $(LOG_DIR)/dashboards.log 2>&1 && \
-		echo "[✓] Standard dashboards created" || \
+		echo "[SUCCESS] Standard dashboards created" || \
 		(echo "[ERROR] Standard dashboard generation failed"; exit 1)
 	@echo "[INFO] Creating fuzzy APT dashboards..."
 	@$(PYTHON) create_apt_fuzzy_dashboard.py > $(LOG_DIR)/fuzzy_dashboards.log 2>&1 && \
-		echo "[✓] Fuzzy dashboards created" || \
+		echo "[SUCCESS] Fuzzy dashboards created" || \
 		(echo "[ERROR] Fuzzy dashboard generation failed"; exit 1)
-	@echo "[✓] All dashboards generated successfully"
+	@echo "[SUCCESS] All dashboards generated successfully"
 
 # Complete system setup (start services + generate dashboards)
 all: start-services dashboards
-	@echo "[✓] Fuzzy Bayesian Network System ready"
+	@echo "[SUCCESS] Fuzzy Bayesian Network System ready"
 	@echo "[INFO] System is now running with all dashboards available"
 
 # ========================================
@@ -97,53 +97,53 @@ all: start-services dashboards
 clean-logs:
 	@echo "[INFO] Cleaning logs..."
 	@rm -rf $(LOG_DIR)/*
-	@echo "[✓] Logs cleaned."
+	@echo "[SUCCESS] Logs cleaned"
 
 # Clean generated BN files
 clean-bn:
 	@echo "[INFO] Cleaning generated BN files..."
 	@rm -rf $(XDSL_DIR)/*
-	@echo "[✓] BN files cleaned."
+	@echo "[SUCCESS] BN files cleaned"
 
 # Clean downloaded inputs
 clean-inputs:
 	@echo "[INFO] Cleaning downloaded inputs..."
 	@rm -rf $(INPUT_DIR)/*
-	@echo "[✓] Input files cleaned."
+	@echo "[SUCCESS] Input files cleaned"
 
 # Clean generated dashboards
 clean-dashboards:
 	@echo "[INFO] Cleaning generated dashboards..."
 	@rm -rf $(DASHBOARD_DIR)/*
-	@echo "[✓] Dashboard files cleaned."
+	@echo "[SUCCESS] Dashboard files cleaned"
 
 # Clean Prometheus data
 clean-data:
 	@echo "[INFO] Cleaning Prometheus data..."
 	@rm -rf data/*
-	@echo "[✓] Prometheus data cleaned."
+	@echo "[SUCCESS] Prometheus data cleaned"
 
 # Clean everything except inputs (common use case)
-clean: clean-logs clean-bn clean-dashboards clean-data
+clean: clean-logs clean-bn clean-inputs clean-dashboards clean-data
 
 # Demo Commands
 # Run basic evidence demonstration (3 APTs)
 demo-basic:
 	@echo "[INFO] Running basic evidence demonstration..."
 	$(PYTHON) demo_evidence.py --scenario basic
-	@echo "[✓] Basic demo completed."
+	@echo "[SUCCESS] Basic demo completed"
 
 # Run advanced evidence demonstration (5 APTs)
 demo-advanced:
 	@echo "[INFO] Running advanced evidence demonstration..."
 	$(PYTHON) demo_evidence.py --scenario advanced
-	@echo "[✓] Advanced demo completed."
+	@echo "[SUCCESS] Advanced demo completed"
 
 # Run comprehensive evidence demonstration (10 APTs)
 demo-comprehensive:
 	@echo "[INFO] Running comprehensive evidence demonstration..."
 	$(PYTHON) demo_evidence.py --scenario comprehensive
-	@echo "[✓] Comprehensive demo completed."
+	@echo "[SUCCESS] Comprehensive demo completed"
 
 # List available demo scenarios
 demo-list:
@@ -154,7 +154,7 @@ demo-list:
 demo-anfis:
 	@echo "[INFO] Running ANFIS adaptive learning demonstration..."
 	$(PYTHON) demo_anfis_learning.py
-	@echo "[✓] ANFIS demo completed."
+	@echo "[SUCCESS] ANFIS demo completed"
 
 # Complete system demonstration (start services, run demo, show results)
 demo-full: start-services
@@ -163,7 +163,7 @@ demo-full: start-services
 	$(PYTHON) demo_evidence.py --scenario comprehensive
 	@echo "[INFO] Generating all dashboards..."
 	$(MAKE) dashboards
-	@echo "[✓] Full system demonstration completed"
+	@echo "[SUCCESS] Full system demonstration completed"
 	@echo "[INFO] Access dashboards at: http://localhost:3000"
 	@echo "[INFO] Access metrics at: http://localhost:8000/metrics"
 
@@ -175,15 +175,15 @@ demo-full: start-services
 status:
 	@echo "[INFO] Checking service status..."
 	@echo "Flask API (port 8000):"
-	@curl -s http://localhost:8000/metrics > /dev/null && echo "  ✓ Running" || echo "  ✗ Not running"
+	@curl -s http://localhost:8000/metrics > /dev/null && echo "  [RUNNING]" || echo "  [STOPPED]"
 	@echo "Prometheus (port 9090):"
-	@curl -s http://localhost:9090 > /dev/null && echo "  ✓ Running" || echo "  ✗ Not running"
+	@curl -s http://localhost:9090 > /dev/null && echo "  [RUNNING]" || echo "  [STOPPED]"
 	@echo "Grafana (port 3000):"
-	@curl -s http://localhost:3000 > /dev/null && echo "  ✓ Running" || echo "  ✗ Not running"
+	@curl -s http://localhost:3000 > /dev/null && echo "  [RUNNING]" || echo "  [STOPPED]"
 
 # Full clean (everything except inputs)
 clean-full: clean-logs clean-bn clean-dashboards clean-data
-	@echo "[✓] Full clean completed"
+	@echo "[SUCCESS] Full clean completed"
 
 # ========================================
 # HELP

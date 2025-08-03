@@ -749,7 +749,7 @@ tail -f logs/grafana.log
 ```bash
 # Confirm correct environment and pysmile
 conda activate midterm_env
-python -c "import pysmile; print('✓ pysmile working')"
+python -c "import pysmile; print('[SUCCESS] pysmile working')"
 ```
 
 ### Log Analysis Tips

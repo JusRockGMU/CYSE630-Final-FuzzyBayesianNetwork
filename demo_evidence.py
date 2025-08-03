@@ -153,15 +153,15 @@ def print_banner():
 def check_service_health():
     """Check if Flask service is running and healthy"""
     try:
-        response = requests.get(f"{FLASK_URL}/health", timeout=5)
+        response = requests.get(f"{FLASK_URL}/metrics", timeout=5)
         if response.status_code == 200:
-            print("✓ Flask service is healthy and ready")
+            print("[SUCCESS] Flask service is healthy and ready")
             return True
         else:
-            print(f"✗ Flask service returned status {response.status_code}")
+            print(f"[ERROR] Flask service returned status {response.status_code}")
             return False
     except requests.exceptions.RequestException as e:
-        print(f"✗ Flask service is not accessible: {e}")
+        print(f"[ERROR] Flask service is not accessible: {e}")
         return False
 
 def submit_evidence(apt_name, evidence_data, description):
@@ -170,31 +170,32 @@ def submit_evidence(apt_name, evidence_data, description):
     print(f"Evidence data: {evidence_data}")
     
     try:
-        # Submit linguistic evidence
+        # Submit linguistic evidence (wrap in 'evidence' field as expected by Flask service)
+        payload = {"evidence": evidence_data}
         response = requests.post(
             f"{FLASK_URL}/report",
-            json=evidence_data,
+            json=payload,
             headers={"Content-Type": "application/json"},
             timeout=10
         )
         
         if response.status_code == 200:
             result = response.json()
-            print(f"✓ Evidence submitted successfully")
+            print(f"[SUCCESS] Evidence submitted successfully")
             print(f"  Response: {result.get('message', 'Success')}")
             return True
         else:
-            print(f"✗ Evidence submission failed: {response.status_code}")
+            print(f"[ERROR] Evidence submission failed: {response.status_code}")
             print(f"  Response: {response.text}")
             return False
             
     except requests.exceptions.RequestException as e:
-        print(f"✗ Error submitting evidence: {e}")
+        print(f"[ERROR] Error submitting evidence: {e}")
         return False
 
 def wait_for_metrics_update():
     """Wait for metrics to propagate through the system"""
-    print("\n⏳ Waiting for metrics to propagate (5 seconds)...")
+    print("\n[INFO] Waiting for metrics to propagate (5 seconds)...")
     time.sleep(5)
 
 def check_metrics_update(apt_name):
@@ -208,25 +209,25 @@ def check_metrics_update(apt_name):
                           if f'apt_name="{apt_name}"' in line and 'fuzzy_membership' in line]
             
             if apt_metrics:
-                print(f"✓ Metrics updated for {apt_name}")
+                print(f"[SUCCESS] Metrics updated for {apt_name}")
                 for metric in apt_metrics[:3]:  # Show first 3 metrics
                     print(f"  {metric}")
                 return True
             else:
-                print(f"✗ No fuzzy metrics found for {apt_name}")
+                print(f"[WARNING] No fuzzy metrics found for {apt_name}")
                 return False
         else:
-            print(f"✗ Failed to fetch metrics: {response.status_code}")
+            print(f"[ERROR] Failed to fetch metrics: {response.status_code}")
             return False
             
     except requests.exceptions.RequestException as e:
-        print(f"✗ Error checking metrics: {e}")
+        print(f"[ERROR] Error checking metrics: {e}")
         return False
 
 def run_demo_scenario(scenario_name):
     """Run a specific demo scenario"""
     if scenario_name not in DEMO_SCENARIOS:
-        print(f"✗ Unknown scenario: {scenario_name}")
+        print(f"[ERROR] Unknown scenario: {scenario_name}")
         print(f"Available scenarios: {', '.join(DEMO_SCENARIOS.keys())}")
         return False
     
