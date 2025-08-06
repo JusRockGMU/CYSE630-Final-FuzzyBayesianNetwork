@@ -129,7 +129,7 @@ def demonstrate_anfis_learning():
     # Track learning progression
     learning_history = []
     
-    print("🧠 ANFIS Learning Progression Analysis")
+    print("[ANFIS] Learning Progression Analysis")
     print("-" * 50)
     print()
     

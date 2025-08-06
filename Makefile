@@ -67,6 +67,17 @@ stop-services:
 	@brew services stop grafana || true
 	@echo "[SUCCESS] All services stopped"
 
+# Restart Flask service only (clears all evidence)
+restart-flask:
+	@echo "[INFO] Restarting Flask service to clear evidence..."
+	@pkill -f "python.*bn_ws.py" || true
+	@sleep 2
+	@$(PYTHON) bn_ws.py > $(LOG_DIR)/flask.log 2>&1 &
+	@sleep 3
+	@echo "[SUCCESS] Flask restarted - all evidence cleared"
+	@echo "[INFO] Prometheus and Grafana remain running"
+	@echo "[INFO] Flask API: http://localhost:8000"
+
 # ========================================
 # DASHBOARD GENERATION
 # ========================================
@@ -111,10 +122,13 @@ clean-inputs:
 	@rm -rf $(INPUT_DIR)/*
 	@echo "[SUCCESS] Input files cleaned"
 
-# Clean generated dashboards
+# Clean generated dashboards (local files and Grafana)
 clean-dashboards:
 	@echo "[INFO] Cleaning generated dashboards..."
+	@echo "[INFO] Removing local dashboard files..."
 	@rm -rf $(DASHBOARD_DIR)/*
+	@echo "[INFO] Cleaning dashboards from Grafana..."
+	@$(PYTHON) -c "import requests; r=requests.get('http://localhost:3000/api/search?type=dash-db',auth=('admin','admin')); dashboards=r.json() if r.status_code==200 else []; [requests.delete(f'http://localhost:3000/api/dashboards/uid/{d[\"uid\"]}',auth=('admin','admin')) for d in dashboards if d.get('uid')]; print(f'[SUCCESS] Removed {len(dashboards)} dashboards from Grafana')" 2>/dev/null || echo "[WARNING] Could not clean Grafana dashboards"
 	@echo "[SUCCESS] Dashboard files cleaned"
 
 # Clean Prometheus data
@@ -185,6 +199,12 @@ status:
 clean-full: clean-logs clean-bn clean-dashboards clean-data
 	@echo "[SUCCESS] Full clean completed"
 
+# Complete system reset (stop services + full clean)
+reset: stop-services clean
+	@echo "[SUCCESS] Complete system reset completed"
+	@echo "[INFO] All services stopped and all data cleaned"
+	@echo "[INFO] Run 'make all' to restart the system"
+
 # ========================================
 # HELP
 # ========================================
@@ -202,6 +222,7 @@ help:
 	@echo "SYSTEM COMMANDS:"
 	@echo "  make start-services  - Start all services"
 	@echo "  make stop-services   - Stop all services"
+	@echo "  make restart-flask   - Restart Flask only (clears evidence)"
 	@echo "  make status          - Check service status"
 	@echo "  make dashboards      - Generate Grafana dashboards"
 	@echo ""

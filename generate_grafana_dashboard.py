@@ -81,68 +81,83 @@ def get_apt_nodes():
 def build_overview_dashboard(apt_names, prometheus_uid):
     panels = []
     y_pos = 0
+    panel_id = 1
 
-    for i, apt in enumerate(sorted(apt_names)):
-        metric = f"bn_{apt}{APT_NODE_SUFFIX}"
-
-        panel = {
-            "type": "stat",
-            "title": f"{apt} Occurred Probability",
-            "datasource": {
-                "type": "prometheus",
-                "uid": prometheus_uid
-            },
-            "gridPos": {
-                "h": 8,
-                "w": 6,
-                "x": (i % 4) * 6,
-                "y": y_pos
-            },
-            "id": i + 1,
-            "pluginVersion": "12.0.2",
-            "targets": [
-                {
-                    "datasource": {
-                        "type": "prometheus",
-                        "uid": prometheus_uid
-                    },
-                    "expr": metric,
-                    "refId": "A",
+    for apt_idx, apt in enumerate(sorted(apt_names)):
+        occurred_node = f"{apt}{APT_NODE_SUFFIX}"
+        
+        # Create three fuzzy membership panels for each APT (Low, Medium, High)
+        fuzzy_levels = [
+            {"level": "low", "color": "green", "title": "Low Risk"},
+            {"level": "medium", "color": "yellow", "title": "Medium Risk"},
+            {"level": "high", "color": "red", "title": "High Risk"}
+        ]
+        
+        for level_idx, fuzzy_config in enumerate(fuzzy_levels):
+            metric = f"fuzzy_membership_{fuzzy_config['level']}{{node_name=\"{occurred_node}\"}}"
+            
+            panel = {
+                "type": "stat",
+                "title": f"{apt} - {fuzzy_config['title']}",
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": prometheus_uid
+                },
+                "gridPos": {
+                    "h": 6,
+                    "w": 4,
+                    "x": (level_idx * 4) + ((apt_idx % 3) * 12),
+                    "y": y_pos + (apt_idx // 3) * 6
+                },
+                "id": panel_id,
+                "pluginVersion": "12.0.2",
+                "targets": [
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": prometheus_uid
+                        },
+                        "expr": metric,
+                        "refId": "A",
+                    }
+                ],
+                "fieldConfig": {
+                    "defaults": {
+                        "color": {
+                            "mode": "thresholds"
+                        },
+                        "thresholds": {
+                            "mode": "absolute",
+                            "steps": [
+                                {
+                                    "color": "transparent",
+                                    "value": None
+                                },
+                                {
+                                    "color": fuzzy_config['color'],
+                                    "value": 0.1
+                                }
+                            ]
+                        },
+                        "unit": "percentunit",
+                        "min": 0,
+                        "max": 1
+                    }
                 }
-            ],
-            "fieldConfig": {
-                "defaults": {
-                    "color": {
-                        "mode": "thresholds"
-                    },
-                    "thresholds": {
-                        "mode": "absolute",
-                        "steps": [
-                            {"color": "green"},
-                            {"color": "yellow", "value": 0.51},
-                            {"color": "red", "value": 0.8}
-                        ]
-                    },
-                    "unit": "percentunit"
-                }
-            },
-            "options": {
-                "colorMode": "background",
-                "graphMode": "area",
-                "justifyMode": "auto",
             }
-        }
-
-        panels.append(panel)
-
-        if (i + 1) % 4 == 0:
-            y_pos += 8
+            
+            panels.append(panel)
+            panel_id += 1
+        
+        # Update y position every 3 APTs (since we have 3 columns of 3 panels each)
+        if (apt_idx + 1) % 3 == 0:
+            y_pos += 6
 
     dashboard = {
         "dashboard": {
             "id": None,
             "uid": None,
-            "title": "APT Bayesian Network Overview",
+            "title": "APT Fuzzy Risk Assessment Overview",
             "timezone": "browser",
             "editable": True,
             "schemaVersion": 41,
